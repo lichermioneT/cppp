@@ -25,55 +25,57 @@ struct BSTreeNode
 template<class k>
 class BSTree
 {
-    typedef struct BSTreeNode<k> Node;
+     typedef struct BSTreeNode<k> Node;
+    // using Node = BSTree<k>;
 public:
 
     bool Insert(const k& key) // 不允许重复数据
     {
-        if(_root == nullptr)
-        {
-            _root = new Node(key);
-            return true;   
-        }
-        
-        Node* cur = _root;
-        Node* parent = nullptr; // 基类最后一个需要插入的节点呢。
+      if(_root == nullptr) 
+      {
+          _root = new Node(key);
+          return true;   
+      }
+      
+      Node* cur = _root;
+      Node* parent = nullptr; // 基类最后一个需要插入的节点呢。
 
-        while(cur != nullptr)
-        {
-            if(cur->_Key < key) // 比我的大，放右边
-            {   
-                parent = cur;
-                cur = cur->right;
-            }
-            else if(cur->_Key > key) // 比我的小，放左边
-            {
-                parent = cur;
-                cur = cur->left;
-            }
-            else                   // 数据不能冗余的
-            {
-                return false;
-            }
-        }
+      while(cur != nullptr)
+      {
+          if(cur->_Key < key) // 比我的大，放右边
+          {   
+              parent = cur;
+              cur = cur->right;
+          }
+          else if(cur->_Key > key) // 比我的小，放左边
+          {
+              parent = cur;
+              cur = cur->left;
+          }
+          else                   // 数据不能冗余的
+          {
+              return false;
+          }
+      }
 
-        // 这里判断最后的左右
-        // 然后连接起来
-        // 这里的cur肯定是空的，空的我们才结束循环的。
-        cur = new Node(key); // 新节点的指针呢，需要和父亲链接起来的。
-        if(parent->_Key < key) // 比我大，放右边 
-        {
-            parent->right = cur;
-        }
-        else                    // 比我小，放左边的。
-        {
-            parent->left = cur;
-        }
-        // 到这来就可能存在相等的情况了的。
+      // 这里判断最后的左右
+      // 然后连接起来
+      // 这里的cur肯定是空的，空的我们才结束循环的。
+      cur = new Node(key); // 新节点的指针呢，需要和父亲链接起来的。
+      if(parent->_Key < key) // 比我大，放右边 
+      {
+          parent->right = cur;
+      }
+      else                    // 比我小，放左边的。
+      {
+          parent->left = cur;
+      }
+      // 到这来就不可能存在相等的情况了的。
 
-        return true;
+      return true;
     }
 
+// 中序遍历
     void _InOrder(Node* root)
     {
         if(root == nullptr)

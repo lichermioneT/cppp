@@ -9,7 +9,7 @@ template<class K>
 struct  SetKeyOfT
 {
   // functor(function object)
-  const K& operator()(const K& key)
+  const K& operator()(const K& key) const
   {
     return key;
   }
@@ -18,7 +18,7 @@ struct  SetKeyOfT
 enum State
 {
   EMPTY,
-  EXITS,
+  EXIST,
   DELETE
 };
 
@@ -27,12 +27,16 @@ struct hashData
 {
   T _data;   // 需要存储的数据
   State _state; // 数据的状态呢
+  hashData(const T& data = T(), State state = EMPTY)
+    :_data(data)
+    ,_state(state)
+  {}
 };
 
 template<class K, class T, class KeyOfT>
 class hashtable 
 {
-  typedef hashData<T> hashData;
+  typedef hashData<T> Data;
 public:
   // “探测到 EMPTY，说明后面不可能再有这个元素了，因为这里从来没放过数据。”
   bool insert(const T& d )
@@ -57,18 +61,19 @@ public:
       // 1.开数据
       // 2.重新映射
       // 3.释放旧表
-      vector<hashData> newTable;
-      newTable.resize(_table.size());
+      vector<Data> newTable(_table.size() * 2);
+
       for(size_t i = 0; i < _table.size(); ++i)
       {
-        if(_table[i]._state == EXITS)
-        {
 
-        size_t index = keyOft(_table[i]._data) % newTable.size();
-        while(newTable[index]._state == EXITS)
+        if(_table[i]._state == EXIST)
+        {
+         size_t index = keyOft(_table[i]._data) % newTable.size();
+
+        while(newTable[index]._state == EXIST)
         {
           ++index;
-          if(index == _table.size())
+          if(index == newTable.size())
           {
             index = 0;
           }
@@ -80,7 +85,7 @@ public:
     }
 
     size_t index = keyOft(d) % _table.size(); // 算数据应该在表中的位置。
-    while(_table[index]._state == EXITS)
+    while(_table[index]._state == EXIST)
     {
       if(keyOft(_table[index]._data) == keyOft(d))
       {
@@ -95,12 +100,12 @@ public:
     }
 
     _table[index]._data = d;
-    _table[index]._state = EXITS;
+    _table[index]._state = EXIST;
     _num++;
     return true;
   }
 
-  hashData* find(const K& key)
+  Data* find(const K& key)
   {
     KeyOfT koft;
     size_t index = key % _table.size();
@@ -108,7 +113,7 @@ public:
     {
       if(_table[index]._data == key)
       {
-        if(_table[index]._state == EXITS)
+        if(_table[index]._state == EXIST)
         {
           return &_table[index];
         }
@@ -129,7 +134,7 @@ public:
 
   bool erase(const K& key)
   {
-    hashData* ret = find(key);
+    Data* ret = find(key);
     if(ret != nullptr)
     {
       ret->_state = DELETE;

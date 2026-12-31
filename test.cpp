@@ -4,12 +4,7 @@ using namespace std;
 
 int main()
 {
-  
-  cout<< sizeof(int*) <<endl;
-  cout<< sizeof(char*) <<endl;
-
-
-
-
+  const char* p = "asdfasdfasdf";
+  cout<< *(p + 1) <<endl;
   return 0;
 }
